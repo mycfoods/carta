@@ -1,9 +1,15 @@
 {
   "ofertas": [
     {
-      "t": "Oferta de ejemplo",
-      "d": "Acá va el detalle de tu oferta.",
-      "p": 0,
+      "t": "Sandwichs de queso y tomate",
+      "d": "10% DE DESCUENTO",
+      "p": 12000,
+      "img": ""
+    },
+    {
+      "t": "Tarta de jamon y queso",
+      "d": "10% DE DESCUENTO",
+      "p": 12000,
       "img": ""
     }
   ],
@@ -15,64 +21,372 @@
   },
   "cats": {
     "Wraps": [
-      { "n": "Wrap Ceasar", "d": "Pollo, mix de lechuga, aderezo ceasar y parmesano.", "p": 14500, "u": "", "off": 0, "img": "" },
-      { "n": "Wrap de Pollo", "d": "Mix de verdes, zanahoria asada, pollo y aderezo.", "p": 13500, "u": "", "off": 0, "img": "" },
-      { "n": "Wrap Veggie", "d": "Mix verdes, vegetales salteados, queso y aderezo.", "p": 13000, "u": "", "off": 0, "img": "" }
+      {
+        "n": "Wrap Ceasar",
+        "d": "Pollo, mix de lechuga, aderezo ceasar y parmesano.",
+        "p": 14500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Wrap de Pollo",
+        "d": "Mix de verdes, zanahoria asada, pollo y aderezo.",
+        "p": 13500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Wrap Veggie",
+        "d": "Mix verdes, vegetales salteados, queso y aderezo.",
+        "p": 13000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      }
     ],
     "Minutas": [
-      { "n": "Pechuga Grille con Ensalada", "d": "Minuta con ensalada.", "p": 16000, "u": "", "off": 0, "img": "" },
-      { "n": "Milanesa Napolitana de Carne con Puré de Papas", "d": "Minuta con puré de papas.", "p": 17000, "u": "", "off": 0, "img": "" },
-      { "n": "Milanesa Napolitana de Pollo con Puré de Kabutia", "d": "Minuta con puré de kabutia.", "p": 15000, "u": "", "off": 0, "img": "" },
-      { "n": "Omelette de Queso con Ensalada", "d": "Minuta con ensalada.", "p": 13500, "u": "", "off": 0, "img": "" },
-      { "n": "Wok de Vegetales con Arroz", "d": "Minuta con arroz.", "p": 14000, "u": "", "off": 0, "img": "" },
-      { "n": "Tortilla de Papa y Cebolla con Ensalada", "d": "Minuta con ensalada.", "p": 12000, "u": "", "off": 0, "img": "" },
-      { "n": "Tortilla de Papa", "d": "Tortilla individual.", "p": 9500, "u": "", "off": 0, "img": "" },
-      { "n": "Tortilla de Verdura con Ensalada", "d": "Minuta con ensalada.", "p": 12000, "u": "", "off": 0, "img": "" },
-      { "n": "Tortilla de Verdura", "d": "Tortilla individual.", "p": 9500, "u": "", "off": 0, "img": "" },
-      { "n": "Buñuelos con Ali-oli", "d": "Minuta con ali-oli.", "p": 12000, "u": "", "off": 0, "img": "" },
-      { "n": "Revuelto de Gramajo", "d": "Papas pai, jamón, huevo y arvejas.", "p": 15000, "u": "", "off": 0, "img": "" },
-      { "n": "Bondiola a la Plancha con Guarnición", "d": "Minuta con guarnición.", "p": 15000, "u": "", "off": 0, "img": "" }
+      {
+        "n": "Pechuga Grille con Ensalada",
+        "d": "Minuta con ensalada.",
+        "p": 16000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Milanesa Napolitana de Carne con Puré de Papas",
+        "d": "Minuta con puré de papas.",
+        "p": 17000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Milanesa Napolitana de Pollo con Puré de Kabutia",
+        "d": "Minuta con puré de kabutia.",
+        "p": 15000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Omelette de Queso con Ensalada",
+        "d": "Minuta con ensalada.",
+        "p": 13500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Wok de Vegetales con Arroz",
+        "d": "Minuta con arroz.",
+        "p": 14000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tortilla de Papa y Cebolla con Ensalada",
+        "d": "Minuta con ensalada.",
+        "p": 12000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tortilla de Papa",
+        "d": "Tortilla individual.",
+        "p": 9500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tortilla de Verdura con Ensalada",
+        "d": "Minuta con ensalada.",
+        "p": 12000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tortilla de Verdura",
+        "d": "Tortilla individual.",
+        "p": 9500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Buñuelos con Ali-oli",
+        "d": "Minuta con ali-oli.",
+        "p": 12000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Revuelto de Gramajo",
+        "d": "Papas pai, jamón, huevo y arvejas.",
+        "p": 15000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Bondiola a la Plancha con Guarnición",
+        "d": "Minuta con guarnición.",
+        "p": 15000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      }
     ],
     "Ensaladas": [
-      { "n": "Ensalada Completa", "d": "Mix verdes, tomate, choclo, zanahoria y huevo duro.", "p": 12000, "u": "", "off": 0, "img": "" },
-      { "n": "Ensalada César", "d": "Mix verdes, pollo, aderezo ceasar, parmesano y crutons.", "p": 13500, "u": "", "off": 0, "img": "" },
-      { "n": "Ensalada de Atún", "d": "Atún, arroz, arvejas, cebolla morada y huevo duro.", "p": 14200, "u": "", "off": 0, "img": "" },
-      { "n": "Ensalada de Pollo", "d": "Mix de verdes, pollo, cherry confitado, champignones salteados y palta.", "p": 16000, "u": "", "off": 0, "img": "" }
+      {
+        "n": "Ensalada Completa",
+        "d": "Mix verdes, tomate, choclo, zanahoria y huevo duro.",
+        "p": 12000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Ensalada César",
+        "d": "Mix verdes, pollo, aderezo ceasar, parmesano y crutons.",
+        "p": 13500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Ensalada de Atún",
+        "d": "Atún, arroz, arvejas, cebolla morada y huevo duro.",
+        "p": 14200,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Ensalada de Pollo",
+        "d": "Mix de verdes, pollo, cherry confitado, champignones salteados y palta.",
+        "p": 16000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      }
     ],
     "Empanadas": [
-      { "n": "Empanada de Carne a Cuchillo", "d": "", "p": 2800, "u": "c/u", "off": 0, "img": "" },
-      { "n": "Empanada de Jamón y Queso", "d": "", "p": 2800, "u": "c/u", "off": 0, "img": "" },
-      { "n": "Empanada de Pollo", "d": "", "p": 2800, "u": "c/u", "off": 0, "img": "" },
-      { "n": "Empanada de Espinaca y Salsa Blanca", "d": "", "p": 2800, "u": "c/u", "off": 0, "img": "" }
+      {
+        "n": "Empanada de Carne a Cuchillo",
+        "d": "",
+        "p": 2800,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Empanada de Jamón y Queso",
+        "d": "",
+        "p": 2800,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Empanada de Pollo",
+        "d": "",
+        "p": 2800,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Empanada de Espinaca y Salsa Blanca",
+        "d": "",
+        "p": 2800,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      }
     ],
     "Tartas": [
-      { "n": "Tarta de Jamón y Queso", "d": "Tarta individual (aprox 600g).", "p": 12000, "u": "c/u", "off": 0, "img": "" },
-      { "n": "Tarta de Kabutia", "d": "Tarta individual (aprox 600g).", "p": 12000, "u": "c/u", "off": 0, "img": "" },
-      { "n": "Tarta de Acelga", "d": "Tarta individual (aprox 600g).", "p": 12000, "u": "c/u", "off": 0, "img": "" },
-      { "n": "Tarta de Vegetales Mixta", "d": "Tarta individual (aprox 600g).", "p": 12000, "u": "c/u", "off": 0, "img": "" }
+      {
+        "n": "Tarta de Jamón y Queso",
+        "d": "Tarta individual (aprox 600g).",
+        "p": 12000,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tarta de Kabutia",
+        "d": "Tarta individual (aprox 600g).",
+        "p": 12000,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tarta de Acelga",
+        "d": "Tarta individual (aprox 600g).",
+        "p": 12000,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tarta de Vegetales Mixta",
+        "d": "Tarta individual (aprox 600g).",
+        "p": 12000,
+        "u": "c/u",
+        "off": 0,
+        "img": ""
+      }
     ],
     "Sandwichs Ciabatta": [
-      { "n": "Sándwich Completo", "d": "Carne o pollo, lechuga, tomate, jamón y queso en pan ciabatta.", "p": 17000, "u": "", "off": 0, "img": "" },
-      { "n": "Sándwich Mila Carne/Pollo c/ J&Q", "d": "Con jamón y queso en pan ciabatta.", "p": 15000, "u": "", "off": 0, "img": "" },
-      { "n": "Sándwich Solo Carne o Pollo", "d": "En pan ciabatta.", "p": 13500, "u": "", "off": 0, "img": "" },
-      { "n": "Sándwich De Pollo", "d": "Pollo grillado, queso dambo, lechuga y tomate en pan ciabatta.", "p": 15000, "u": "", "off": 0, "img": "" },
-      { "n": "Sándwich Lomito Uruguayo", "d": "Lomo, lechuga, tomate, jamón, queso y huevo a la plancha en pan ciabatta.", "p": 23000, "u": "", "off": 0, "img": "" },
-      { "n": "Sándwich Lomo BBQ", "d": "Lomo, cebolla caramelizada, bbq y huevo a la plancha en pan ciabatta.", "p": 21500, "u": "", "off": 0, "img": "" },
-      { "n": "Sándwich Bondiola BBQ", "d": "Bondiola, cebolla caramelizada, bbq y huevo a la plancha en pan ciabatta.", "p": 20000, "u": "", "off": 0, "img": "" },
-      { "n": "Sándwich Bondiola Completa", "d": "Bondiola, lechuga, tomate, jamón, queso y huevo a la plancha en pan ciabatta.", "p": 22000, "u": "", "off": 0, "img": "" }
+      {
+        "n": "Sándwich Completo",
+        "d": "Carne o pollo, lechuga, tomate, jamón y queso en pan ciabatta.",
+        "p": 17000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sándwich Mila Carne/Pollo c/ J&Q",
+        "d": "Con jamón y queso en pan ciabatta.",
+        "p": 15000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sándwich Solo Carne o Pollo",
+        "d": "En pan ciabatta.",
+        "p": 13500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sándwich De Pollo",
+        "d": "Pollo grillado, queso dambo, lechuga y tomate en pan ciabatta.",
+        "p": 15000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sándwich Lomito Uruguayo",
+        "d": "Lomo, lechuga, tomate, jamón, queso y huevo a la plancha en pan ciabatta.",
+        "p": 23000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sándwich Lomo BBQ",
+        "d": "Lomo, cebolla caramelizada, bbq y huevo a la plancha en pan ciabatta.",
+        "p": 21500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sándwich Bondiola BBQ",
+        "d": "Bondiola, cebolla caramelizada, bbq y huevo a la plancha en pan ciabatta.",
+        "p": 20000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sándwich Bondiola Completa",
+        "d": "Bondiola, lechuga, tomate, jamón, queso y huevo a la plancha en pan ciabatta.",
+        "p": 22000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      }
     ],
     "Tostados": [
-      { "n": "Tostado Jamón y Queso", "d": "En pan ciabatta.", "p": 12000, "u": "", "off": 0, "img": "" },
-      { "n": "Tostado Jamón, Queso y Tomate", "d": "En pan ciabatta.", "p": 13500, "u": "", "off": 0, "img": "" },
-      { "n": "Tostado Queso y Tomate", "d": "En pan ciabatta.", "p": 10000, "u": "", "off": 0, "img": "" }
+      {
+        "n": "Tostado Jamón y Queso",
+        "d": "En pan ciabatta.",
+        "p": 12000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tostado Jamón, Queso y Tomate",
+        "d": "En pan ciabatta.",
+        "p": 13500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Tostado Queso y Tomate",
+        "d": "En pan ciabatta.",
+        "p": 10000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      }
     ],
     "Bebidas": [
-      { "n": "Coca Cola 600ml", "d": "Botella de 600 ml.", "p": 2500, "u": "", "off": 0, "img": "" },
-      { "n": "Coca Cola Zero 600ml", "d": "Botella de 600 ml.", "p": 2500, "u": "", "off": 0, "img": "" },
-      { "n": "Fanta 600ml", "d": "Botella de 600 ml.", "p": 2300, "u": "", "off": 0, "img": "" },
-      { "n": "Sprite 600ml", "d": "Botella de 600 ml.", "p": 2300, "u": "", "off": 0, "img": "" },
-      { "n": "Agua Saborizada", "d": "Botella individual.", "p": 2000, "u": "", "off": 0, "img": "" },
-      { "n": "Agua sin Gas", "d": "Botella individual.", "p": 1800, "u": "", "off": 0, "img": "" }
+      {
+        "n": "Coca Cola 600ml",
+        "d": "Botella de 600 ml.",
+        "p": 2500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Coca Cola Zero 600ml",
+        "d": "Botella de 600 ml.",
+        "p": 2500,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Fanta 600ml",
+        "d": "Botella de 600 ml.",
+        "p": 2300,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Sprite 600ml",
+        "d": "Botella de 600 ml.",
+        "p": 2300,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Agua Saborizada",
+        "d": "Botella individual.",
+        "p": 2000,
+        "u": "",
+        "off": 0,
+        "img": ""
+      },
+      {
+        "n": "Agua sin Gas",
+        "d": "Botella individual.",
+        "p": 1800,
+        "u": "",
+        "off": 0,
+        "img": ""
+      }
     ]
   }
 }
