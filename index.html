@@ -5,6 +5,9 @@
 <title>MYCFOODS | Hacé tu pedido</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+try{if(localStorage.getItem("myc_intro_done")==="1")document.documentElement.classList.add("intro-done");}catch(e){}
+</script>
 <style>
 :root{--bg:#070707;--surf:#141414;--surf2:#1c1c1c;--line:#2b2b2b;--tx:#f5f2ea;--mute:#a8a396;--gold:#e8b923;--on:#070707;--ok:#39d98a;--bad:#ff5c5c;color-scheme:dark}
 *{box-sizing:border-box}
@@ -13,6 +16,14 @@ h1,h2,h3,h4{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;fon
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+#intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:28px;background:var(--bg);text-align:center;transition:opacity .8s,transform .8s,visibility .8s}
+#intro.out{opacity:0;transform:scale(1.15);visibility:hidden;pointer-events:none}
+#intro .ring{width:150px;height:150px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;color:var(--gold);box-shadow:0 0 40px rgba(232,185,35,.35);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 80px rgba(232,185,35,.6);transform:scale(1.05)}}
+.enter{padding:14px 28px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:99px;letter-spacing:.12em;transition:.25s}
+.enter:hover{background:var(--gold);color:var(--on)}
+html.intro-done #intro{display:none}
 
 .topbar{position:sticky;top:0;z-index:25;background:rgba(7,7,7,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .topbar-in{max-width:960px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -135,9 +146,15 @@ footer{max-width:960px;margin:0 auto;padding:24px 16px 110px;border-top:1px soli
 footer a{color:var(--gold)}
 .review-btn{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 16px;border-radius:99px;border:1px solid var(--gold);background:rgba(232,185,35,.12);color:var(--gold);font-weight:700;text-decoration:none;width:fit-content}
 .review-btn:hover{background:var(--gold);color:var(--on)}
+.intro-link{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font-size:13px;width:fit-content}
 </style>
 </head>
 <body>
+<div id="intro">
+  <div class="ring">BIENVENIDOS</div>
+  <button class="enter" onclick="enter()">ENTRAR A MYCFOODS</button>
+</div>
+
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">MYC<span>FOODS</span></div>
@@ -162,6 +179,7 @@ footer a{color:var(--gold)}
   <span>Lun a Vie 08:00–18:00 · Sáb 10:00–16:00 · Dom/Feriados cerrado</span>
   <span>WhatsApp <a href="https://wa.me/541176006544" target="_blank" rel="noopener">11 7600-6544</a> · <a href="https://www.instagram.com/mycfoodsok/" target="_blank" rel="noopener">@mycfoodsok</a></span>
   <a class="review-btn" href="https://g.page/r/CS1XFyP1ezQhEAE/review" target="_blank" rel="noopener">★ Dejanos tu reseña en Google</a>
+  <button type="button" class="intro-link" onclick="replayIntro()">Ver bienvenida</button>
 </footer>
 
 <section class="view" id="viewCat">
@@ -226,6 +244,19 @@ const jsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 
 let DATA={ofertas:[],cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
 let cart=[], currentCat="", isDelivery=true, ofTimer=null, ofIdx=0, appliedCoupon="";
+
+function enter(){
+  const el=$("intro");
+  if(el) el.classList.add("out");
+  try{localStorage.setItem("myc_intro_done","1");}catch(e){}
+}
+
+function replayIntro(){
+  try{localStorage.removeItem("myc_intro_done");}catch(e){}
+  document.documentElement.classList.remove("intro-done");
+  const el=$("intro");
+  if(el){el.style.display="grid";requestAnimationFrame(()=>el.classList.remove("out"));}
+}
 
 function updateStatus(){
   const now=new Date(), day=now.getDay(), mins=now.getHours()*60+now.getMinutes();
