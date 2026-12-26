@@ -99,6 +99,21 @@ button{cursor:pointer}
 .hd{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 12px;border-bottom:1px solid var(--line)}
 .sc2{flex:1;overflow:auto;padding:12px 18px 18px}
 .ln{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+
+.upsell{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.upsell-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.upsell-hd h4{font-size:17px}
+.upsell-hd span{font-size:12px;color:var(--mute)}
+.upsell-sc{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.upsell-sc::-webkit-scrollbar{display:none}
+.up-card{flex:none;width:146px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.up-card img{width:100%;height:74px;object-fit:cover;border-radius:8px;background:var(--surf2)}
+.up-card b{font-size:13px;line-height:1.2}
+.up-ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.up-pr{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--gold);font-size:14px}
+.up-add{padding:5px 10px;border-radius:99px;border:1px solid var(--gold);background:none;color:var(--gold);font-size:12px;font-weight:700}
+.up-add:hover{background:var(--gold);color:var(--on)}
+
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .seg button{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
 .seg button.on{border-color:var(--gold);background:rgba(232,185,35,.14);color:var(--gold)}
@@ -161,6 +176,7 @@ footer a{color:var(--gold)}
     <div class="hd"><h3 style="font-size:26px">Tu pedido</h3><button class="pill-btn" onclick="closeCart()">Cerrar</button></div>
     <div class="sc2">
       <div id="ci"></div>
+      <div id="upsellBox"></div>
       <h4 style="font-size:19px;margin:18px 0 10px">Entrega y datos</h4>
       <div class="seg">
         <button type="button" id="segDel" class="on" onclick="setDelivery(true)">Delivery</button>
@@ -193,7 +209,7 @@ const $=id=>document.getElementById(id), money=n=>"$"+Number(n||0).toLocaleStrin
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const jsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 
-let DATA={ofertas:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
+let DATA={ofertas:[],upsell:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
 let cart=[], currentCat="", isDelivery=true, ofTimer=null, ofIdx=0;
 
 function updateStatus(){
@@ -227,6 +243,39 @@ function getOfferState(o){
   const desc=pct>0 ? (rawDesc ? `${rawDesc} · ${pct}% de descuento` : `${pct}% de descuento`) : rawDesc;
   const hiddenByStock=Boolean(prod && prod.off);
   return {title,base,finalPrice,pct,desc,hasPrice:base>0,hiddenByStock,img:o.img||(prod&&prod.img)||""};
+}
+
+function getUpsellItems(){
+  const picks=[];
+  for(const ref of (DATA.upsell||[])){
+    const prod=findProductByRef(ref);
+    if(prod && !prod.off && prod.n) picks.push(prod);
+  }
+  if(picks.length) return picks.slice(0,8);
+  const beb=(DATA.cats && DATA.cats["Bebidas"])||[];
+  return beb.filter(x=>!x.off && x.n).slice(0,5);
+}
+
+function renderUpsellCart(){
+  const box=$("upsellBox"); if(!box) return;
+  if(!cart.length){box.innerHTML="";return;}
+  const items=getUpsellItems();
+  if(!items.length){box.innerHTML="";return;}
+  box.innerHTML=`
+    <div class="upsell">
+      <div class="upsell-hd"><h4>Completá tu pedido</h4><span>1 clic</span></div>
+      <div class="upsell-sc">${items.map(x=>{
+        const q=qtyInCart(x.n), safeN=jsEsc(x.n);
+        const ctrl=q>0
+          ? `<div class="stepper" style="transform:scale(.88);transform-origin:right center"><button onclick="changeQty('${safeN}',-1)">−</button><span>${q}</span><button onclick="changeQty('${safeN}',1)">+</button></div>`
+          : `<button class="up-add" onclick="addItem('${safeN}',${Number(x.p)||0})">+ Sumar</button>`;
+        return `<div class="up-card">
+          ${x.img?`<img src="${esc(x.img)}" alt="${esc(x.n)}" loading="lazy">`:""}
+          <b>${esc(x.n)}</b>
+          <div class="up-ft"><span class="up-pr">${money(x.p)}</span>${ctrl}</div>
+        </div>`;
+      }).join("")}</div>
+    </div>`;
 }
 
 function getAllCategories(){
@@ -442,6 +491,7 @@ function syncUI(){
       </div>
     </div>`;
   }).join("") : `<p style="color:var(--mute)">Tu carrito está vacío.</p>`;
+  renderUpsellCart();
   if(currentCat) renderCatBody(getAllCategories());
   if($("q").value.trim()) renderSearch();
 }
