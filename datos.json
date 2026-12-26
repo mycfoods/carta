@@ -35,15 +35,15 @@
   ],
   "cupones": [
     {
-      "code": "MILA10",
+      "code": "MICAELA94",
       "type": "percent",
-      "value": 10,
+      "value": 25,
       "gift": "",
       "minTotal": 0,
       "days": [],
       "startTime": "",
       "endTime": "",
-      "expiresAt": "2026-12-25",
+      "expiresAt": "2026-12-26",
       "active": true
     }
   ],
