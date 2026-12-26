@@ -19,11 +19,11 @@ button{cursor:pointer}
 
 #intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;align-content:center;gap:28px;background:var(--bg);text-align:center;transition:opacity .8s,transform .8s,visibility .8s}
 #intro.out{opacity:0;transform:scale(1.15);visibility:hidden;pointer-events:none}
-#intro .ring{width:250px;height:250px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:40px;color:var(--gold);box-shadow:0 0 40px rgba(232,185,35,.35);animation:pulse 2.4s ease-in-out infinite}
+#intro .ring{width:150px;height:150px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;color:var(--gold);box-shadow:0 0 40px rgba(232,185,35,.35);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 80px rgba(232,185,35,.6);transform:scale(1.05)}}
 .enter{padding:12px 30px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:99px;letter-spacing:.12em;transition:.25s;line-height:1.25;text-align:center}
-.enter span{display:block;font-size:28px;font-weight:800;letter-spacing:.14em}
-.enter small{display:block;font-size:22px;letter-spacing:.2em;opacity:.9;margin-top:3px}
+.enter span{display:block;font-size:18px;font-weight:800;letter-spacing:.14em}
+.enter small{display:block;font-size:12px;letter-spacing:.2em;opacity:.9;margin-top:3px}
 .enter:hover{background:var(--gold);color:var(--on)}
 
 html.intro-done #intro{display:none}
