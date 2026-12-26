@@ -21,8 +21,10 @@ button{cursor:pointer}
 #intro.out{opacity:0;transform:scale(1.15);visibility:hidden;pointer-events:none}
 #intro .ring{width:150px;height:150px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;color:var(--gold);box-shadow:0 0 40px rgba(232,185,35,.35);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 80px rgba(232,185,35,.6);transform:scale(1.05)}}
-.enter{padding:14px 28px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:99px;letter-spacing:.12em;transition:.25s}
+.enter{padding:12px 30px;border:1px solid var(--gold);background:none;color:var(--gold);border-radius:99px;letter-spacing:.12em;transition:.25s;line-height:1.25;text-align:center}
+.enter small{display:block;font-size:11px;letter-spacing:.2em;opacity:.9;margin-top:2px}
 .enter:hover{background:var(--gold);color:var(--on)}
+
 html.intro-done #intro{display:none}
 
 .topbar{position:sticky;top:0;z-index:25;background:rgba(7,7,7,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -152,7 +154,8 @@ footer a{color:var(--gold)}
 <body>
 <div id="intro">
   <div class="ring">MYCFOODS</div>
-  <button class="enter" onclick="enter()">BIENVENIDOS</button>
+<button class="enter" onclick="enter()">BIENVENIDOS<br><small>INGRESAR</small></button>
+
 </div>
 
 <header class="topbar">
