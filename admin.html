@@ -104,6 +104,17 @@ input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:
   </div>
 
   <div class="card">
+    <div class="toolbar" style="justify-content:space-between">
+      <div>
+        <h2 style="margin:0">Completá tu pedido (upsell en carrito)</h2>
+        <div style="color:var(--mute);font-size:13px">Elegí bebidas, postres o extras para tentar al cliente antes de enviar.</div>
+      </div>
+      <button class="btn sec" onclick="addUpsell()">+ Agregar sugerencia</button>
+    </div>
+    <div id="upsellList"></div>
+  </div>
+
+  <div class="card">
     <div class="toolbar">
       <select id="catSel" style="max-width:250px" onchange="switchCat()"></select>
       <button class="btn sec" onclick="addCat()">+ Nueva categoría</button>
@@ -139,7 +150,7 @@ const FILE="datos.json", PCTS=[0,5,10,15,20,25];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-let DATA={ofertas:[],menuDia:{d:"Consultá el menú de hoy.",p:13500,off:0,img:""},cats:{}};
+let DATA={ofertas:[],upsell:[],menuDia:{d:"Consultá el menú de hoy.",p:13500,off:0,img:""},cats:{}};
 let curCat="", imgList=[], pickTarget=null;
 
 function say(t,ok=true){$("msg").textContent=t;$("msg").className="msg "+(ok?"ok":"err");}
@@ -163,10 +174,25 @@ function loadToUI(){
   $("mdDesc").value=md.d||""; $("mdPrice").value=md.p||13500; $("mdOn").checked=!md.off;
   $("mdThumb").innerHTML=thumbHTML(md.img);
   renderOffers();
+  renderUpsell();
   const keys=Object.keys(DATA.cats||{});
   if(!curCat || !DATA.cats[curCat]) curCat=keys[0]||"";
   $("catSel").innerHTML=keys.map(k=>`<option${k===curCat?" selected":""}>${esc(k)}</option>`).join("");
   renderProds();
+}
+
+function renderUpsell(){
+  const list=DATA.upsell||[];
+  $("upsellList").innerHTML=list.map((ref,i)=>`
+    <div class="p-sub" style="grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)">
+      <select onchange="DATA.upsell[${i}]=this.value">${productRefOptions(ref||"")}</select>
+      <button class="btn bad" onclick="DATA.upsell.splice(${i},1);renderUpsell()">Quitar</button>
+    </div>`).join("") || `<p style="color:var(--mute);margin:6px 0">Sin sugerencias fijas (se usarán bebidas automáticamente si hay stock).</p>`;
+}
+function addUpsell(){
+  if(!Array.isArray(DATA.upsell)) DATA.upsell=[];
+  DATA.upsell.push("");
+  renderUpsell();
 }
 
 function renderOffers(){
@@ -316,6 +342,7 @@ function collectData(){
     ofertas:(DATA.ofertas||[]).filter(o=>(o.t&&o.t.trim())||(o.ref&&o.ref.trim())).map(o=>({
       t:(o.t||"").trim(),d:(o.d||"").trim(),p:Number(o.p)||0,img:(o.img||"").trim(),ref:(o.ref||"").trim(),offPct:Number(o.offPct)||0
     })),
+    upsell:(DATA.upsell||[]).map(r=>String(r||"").trim()).filter(Boolean),
     menuDia:{d:$("mdDesc").value.trim(),p:Number(String($("mdPrice").value).replace(/\D/g,""))||13500,off:$("mdOn").checked?0:1,img:(DATA.menuDia||{}).img||""},
     cats
   };
