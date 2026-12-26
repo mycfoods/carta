@@ -33,6 +33,20 @@
       "offPct": 10
     }
   ],
+  "cupones": [
+    {
+      "code": "MILA10",
+      "type": "gift",
+      "value": 10,
+      "gift": "",
+      "minTotal": 0,
+      "days": [],
+      "startTime": "",
+      "endTime": "",
+      "expiresAt": "2026-12-26",
+      "active": true
+    }
+  ],
   "upsell": [
     "Bebidas::Agua sin Gas",
     "Empanadas::Empanada de Carne a Cuchillo",
