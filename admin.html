@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>MYCFOODS | Admin rápido</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#0b0b0b;--card:#151515;--card2:#1e1e1e;--line:#2a2a2a;--tx:#f5f2ea;--mute:#a8a396;--gold:#e8b923;--on:#0b0b0b;--ok:#39d98a;--bad:#ff5c5c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.45 system-ui,-apple-system,sans-serif;padding:18px 14px 90px}
+.wrap{max-width:960px;margin:0 auto}
+h1,h2{margin:0 0 10px;letter-spacing:-.02em}
+.row-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 140px;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:680px){.grid2,.grid3{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+.btn{padding:10px 16px;border-radius:10px;border:0;background:var(--gold);color:var(--on);font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.sec{background:none;color:var(--tx);border:1px solid var(--line)}
+.btn.bad{background:none;color:var(--bad);border:1px solid rgba(255,92,92,.4)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.msg{font-weight:600;margin:8px 0;font-size:14px}
+.ok{color:var(--ok)} .err{color:var(--bad)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--tx);cursor:pointer}
+.pill input{width:auto;margin:0}
+
+.prod{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.prod.off{opacity:.5}
+.thumb-btn{width:64px;height:64px;border-radius:10px;border:1px dashed var(--line);background:var(--bg);overflow:hidden;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--mute);font-size:11px;text-align:center}
+.thumb-btn:hover{border-color:var(--gold);color:var(--gold)}
+.thumb-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.p-fields{display:grid;grid-template-columns:1fr 110px 85px auto;gap:8px;align-items:center}
+.p-sub{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px;align-items:center}
+@media(max-width:720px){.p-fields{grid-template-columns:1fr 1fr}}
+
+/* Modal galería de fotos */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal-box{width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+.modal-body{padding:14px 16px;overflow:auto;flex:1}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.gal-it{background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;padding:0;text-align:left;color:var(--tx)}
+.gal-it:hover{border-color:var(--gold)}
+.gal-it img{width:100%;height:96px;object-fit:cover;display:block}
+.gal-it span{display:block;padding:6px 8px;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row-top">
+    <div>
+      <h1>MYCFOODS · Panel del equipo</h1>
+      <div style="color:var(--mute);font-size:13px">Hacé clic en la foto de cualquier producto u oferta para elegirla desde <b>img/</b> o subir una nueva.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn sec" href="./index.html">Ver tienda</a>
+      <button class="btn" onclick="publish()">Publicar cambios</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Conexión con GitHub</h2>
+    <div class="grid3">
+      <label>Repo (usuario/repo)<input id="repo" value="mycfoods/carta"></label>
+      <label>Carpeta de imágenes<input id="imgDir" value="img"></label>
+      <label>Token GitHub (solo en este equipo)<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+    </div>
+    <div class="toolbar" style="margin:0">
+      <button class="btn sec" onclick="loadImgList(true)">Actualizar galería img/</button>
+      <button class="btn sec" onclick="downloadJSON()">Descargar datos.json</button>
+      <button class="btn sec" onclick="copyJSON()">Copiar JSON</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="card">
+    <h2>Menú del día</h2>
+    <div class="prod" style="border:0;padding:4px 0">
+      <button class="thumb-btn" id="mdThumb" onclick="openPicker('md')"></button>
+      <div>
+        <div class="grid2">
+          <label>Qué sale hoy<input id="mdDesc" placeholder="Ej: Milanesa con puré + flan"></label>
+          <label>Precio ($)<input id="mdPrice" inputmode="numeric"></label>
+        </div>
+        <label class="pill"><input type="checkbox" id="mdOn" checked> Disponible hoy en la tienda</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar" style="justify-content:space-between">
+      <h2 style="margin:0">Ofertas</h2>
+      <button class="btn sec" onclick="addOffer()">+ Nueva oferta</button>
+    </div>
+    <div id="offersList"></div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <select id="catSel" style="max-width:250px" onchange="switchCat()"></select>
+      <button class="btn sec" onclick="addCat()">+ Nueva categoría</button>
+      <button class="btn sec" onclick="addProd()">+ Nuevo producto</button>
+      <input id="filterTxt" placeholder="Filtrar producto..." style="max-width:220px" oninput="renderProds()">
+    </div>
+    <div id="prods"></div>
+  </div>
+</div>
+
+<!-- Modal selector visual de fotos de img/ -->
+<div class="modal" id="picker" onclick="if(event.target===this)closePicker()">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <b>Elegir foto de <span id="pDir">img/</span></b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label class="btn" style="margin:0;cursor:pointer">
+          + Subir foto nueva
+          <input type="file" accept="image/*" style="display:none" onchange="uploadNewPhoto(this)">
+        </label>
+        <button class="btn sec" onclick="pickImg('')">Quitar foto</button>
+        <button class="btn sec" onclick="closePicker()">Cerrar</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p class="msg" id="pMsg"></p>
+      <div class="gal" id="gal"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FILE="datos.json";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let DATA={ofertas:[],menuDia:{d:"Consultá el menú de hoy.",p:13500,off:0,img:""},cats:{}};
+let curCat="", imgList=[], pickTarget=null;
+
+function say(t,ok=true){$("msg").textContent=t;$("msg").className="msg "+(ok?"ok":"err");}
+function pSay(t,ok=true){$("pMsg").textContent=t;$("pMsg").className="msg "+(ok?"ok":"err");}
+
+function thumbHTML(src){
+  return src ? `<img src="${esc(src)}" alt="">` : `<span>Elegir<br>foto</span>`;
+}
+
+function loadToUI(){
+  const md=DATA.menuDia||{};
+  $("mdDesc").value=md.d||""; $("mdPrice").value=md.p||13500; $("mdOn").checked=!md.off;
+  $("mdThumb").innerHTML=thumbHTML(md.img);
+
+  renderOffers();
+  const keys=Object.keys(DATA.cats||{});
+  if(!curCat || !DATA.cats[curCat]) curCat=keys[0]||"";
+  $("catSel").innerHTML=keys.map(k=>`<option${k===curCat?" selected":""}>${esc(k)}</option>`).join("");
+  renderProds();
+}
+
+function renderOffers(){
+  const list=DATA.ofertas||[];
+  $("offersList").innerHTML=list.map((o,i)=>`
+    <div class="prod">
+      <button class="thumb-btn" onclick="openPicker('of',${i})">${thumbHTML(o.img)}</button>
+      <div>
+        <div class="p-fields" style="grid-template-columns:1fr 120px auto">
+          <input placeholder="Título oferta" value="${esc(o.t)}" oninput="DATA.ofertas[${i}].t=this.value">
+          <input placeholder="Precio" inputmode="numeric" value="${o.p||""}" oninput="DATA.ofertas[${i}].p=Number(this.value.replace(/\\D/g,''))||0">
+          <button class="btn bad" onclick="DATA.ofertas.splice(${i},1);renderOffers()">Borrar</button>
+        </div>
+        <div class="p-sub" style="grid-template-columns:1fr">
+          <input placeholder="Detalle breve" value="${esc(o.d||"")}" oninput="DATA.ofertas[${i}].d=this.value">
+        </div>
+      </div>
+    </div>`).join("") || `<p style="color:var(--mute);margin:6px 0">Sin ofertas cargadas.</p>`;
+}
+
+function addOffer(){
+  DATA.ofertas.unshift({t:"",d:"",p:0,img:""});
+  renderOffers();
+}
+
+function switchCat(){curCat=$("catSel").value;renderProds();}
+function addCat(){
+  const name=prompt("Nombre de la nueva categoría:");
+  if(!name || !name.trim()) return;
+  const k=name.trim();
+  if(!DATA.cats[k]) DATA.cats[k]=[];
+  curCat=k; loadToUI();
+}
+function addProd(){
+  if(!curCat) return;
+  DATA.cats[curCat].unshift({n:"",d:"",p:0,u:"",off:0,img:""});
+  renderProds();
+}
+
+function renderProds(){
+  const q=($("filterTxt").value||"").toLowerCase();
+  const list=DATA.cats[curCat]||[];
+  $("prods").innerHTML=list.map((x,i)=>{
+    if(q && !(x.n+" "+(x.d||"")).toLowerCase().includes(q)) return "";
+    return `<div class="prod${x.off?" off":""}">
+      <button class="thumb-btn" onclick="openPicker('prod',${i})">${thumbHTML(x.img)}</button>
+      <div>
+        <div class="p-fields">
+          <input placeholder="Nombre del producto" value="${esc(x.n)}" oninput="DATA.cats[curCat][${i}].n=this.value">
+          <input placeholder="Precio" inputmode="numeric" value="${x.p||""}" oninput="DATA.cats[curCat][${i}].p=Number(this.value.replace(/\\D/g,''))||0">
+          <input placeholder="Unidad (c/u)" value="${esc(x.u||"")}" oninput="DATA.cats[curCat][${i}].u=this.value">
+          <button class="btn bad" onclick="if(confirm('¿Borrar producto?')){DATA.cats[curCat].splice(${i},1);renderProds()}">Borrar</button>
+        </div>
+        <div class="p-sub">
+          <input placeholder="Detalle breve" value="${esc(x.d||"")}" oninput="DATA.cats[curCat][${i}].d=this.value">
+          <label class="pill" style="margin:0"><input type="checkbox" ${x.off?"":"checked"} onchange="DATA.cats[curCat][${i}].off=this.checked?0:1;renderProds()"> Disponible</label>
+        </div>
+      </div>
+    </div>`;
+  }).join("") || `<p style="color:var(--mute)">Sin productos en esta categoría.</p>`;
+}
+
+/* ---- Galería visual de img/ ---- */
+async function loadImgList(notify=false){
+  const repo=$("repo").value.trim(), dir=$("imgDir").value.trim().replace(/^\/|\/$/g,"")||"img", tk=$("token").value.trim();
+  const h={Accept:"application/vnd.github+json"};
+  if(tk) h.Authorization="Bearer "+tk;
+  try{
+    const r=await fetch(`https://api.github.com/repos/${repo}/contents/${dir}`,{headers:h});
+    if(!r.ok){
+      imgList=[];
+      if(notify) say("No se encontró la carpeta "+dir+"/ todavía (subí tu primera foto desde un producto).",false);
+      return;
+    }
+    const items=await r.json();
+    imgList=(items||[]).filter(f=>f.type==="file" && /\.(jpe?g|png|webp|gif)$/i.test(f.name))
+      .map(f=>({name:f.name,path:dir+"/"+f.name,url:f.download_url||("./"+dir+"/"+f.name)}));
+    if(notify) say(`Galería actualizada: ${imgList.length} imagen(es) en ${dir}/`);
+    renderGallery();
+  }catch(e){
+    if(notify) say("Error leyendo "+dir+"/ desde GitHub.",false);
+  }
+}
+
+function renderGallery(){
+  $("pDir").textContent=($("imgDir").value.trim().replace(/^\/|\/$/g,"")||"img")+"/";
+  $("gal").innerHTML=imgList.length ? imgList.map(im=>`
+    <button class="gal-it" onclick="pickImg('${esc(im.path)}')">
+      <img src="${esc(im.url)}" alt="${esc(im.name)}" loading="lazy">
+      <span>${esc(im.name)}</span>
+    </button>`).join("") : `<p style="color:var(--mute)">No hay imágenes en la carpeta todavía. Tocá "+ Subir foto nueva".</p>`;
+}
+
+function openPicker(type,index){
+  pickTarget={type,index};
+  pSay("");
+  $("picker").classList.add("on");
+  renderGallery();
+  loadImgList(false);
+}
+
+function closePicker(){$("picker").classList.remove("on");pickTarget=null;}
+
+function pickImg(path){
+  if(!pickTarget) return;
+  if(pickTarget.type==="md"){DATA.menuDia.img=path;$("mdThumb").innerHTML=thumbHTML(path);}
+  else if(pickTarget.type==="of"){DATA.ofertas[pickTarget.index].img=path;renderOffers();}
+  else if(pickTarget.type==="prod"){DATA.cats[curCat][pickTarget.index].img=path;renderProds();}
+  closePicker();
+}
+
+function compressImage(file,maxW=900,quality=0.82){
+  return new Promise((res,rej)=>{
+    const img=new Image(), r=new FileReader();
+    r.onload=e=>{
+      img.onload=()=>{
+        const scale=Math.min(1,maxW/img.width);
+        const c=document.createElement("canvas");
+        c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",quality).split(",")[1]);
+      };
+      img.onerror=rej;
+      img.src=e.target.result;
+    };
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+}
+
+async function uploadNewPhoto(input){
+  const file=input.files && input.files[0]; if(!file) return;
+  const repo=$("repo").value.trim(), dir=$("imgDir").value.trim().replace(/^\/|\/$/g,"")||"img", tk=$("token").value.trim();
+  if(!tk){pSay("Pegá tu token de GitHub primero para subir fotos.",false);input.value="";return;}
+  const cleanName=file.name.replace(/\.[^.]+$/,"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||("foto-"+Date.now());
+  const path=`${dir}/${cleanName}.jpg`;
+  pSay("Comprimiendo y subiendo "+path+"...");
+  try{
+    const base64=await compressImage(file);
+    const url=`https://api.github.com/repos/${repo}/contents/${path}`;
+    const h={Authorization:"Bearer "+tk,Accept:"application/vnd.github+json"};
+    let sha;
+    const check=await fetch(url,{headers:h});
+    if(check.ok) sha=(await check.json()).sha;
+    const up=await fetch(url,{method:"PUT",headers:h,body:JSON.stringify({message:"Subir foto "+path,content:base64,sha})});
+    if(!up.ok){pSay("GitHub rechazó la subida ("+up.status+"). Revisá el token.",false);return;}
+    const out=await up.json();
+    const dl=(out.content && out.content.download_url)||("./"+path);
+    imgList.unshift({name:cleanName+".jpg",path,url:dl});
+    pickImg(path);
+    say("Foto subida y asignada: "+path);
+  }catch(e){
+    pSay("No se pudo subir la imagen.",false);
+  }finally{input.value="";}
+}
+
+/* ---- Guardar / Publicar datos.json ---- */
+function collectData(){
+  const cats={};
+  for(const [k,list] of Object.entries(DATA.cats||{})){
+    cats[k]=(list||[]).filter(x=>x.n && x.n.trim()).map(x=>({
+      n:x.n.trim(),d:(x.d||"").trim(),p:Number(x.p)||0,u:(x.u||"").trim(),off:x.off?1:0,img:(x.img||"").trim()
+    }));
+  }
+  return {
+    ofertas:(DATA.ofertas||[]).filter(o=>o.t && o.t.trim()).map(o=>({
+      t:o.t.trim(),d:(o.d||"").trim(),p:Number(o.p)||0,img:(o.img||"").trim()
+    })),
+    menuDia:{d:$("mdDesc").value.trim(),p:Number(String($("mdPrice").value).replace(/\D/g,""))||13500,off:$("mdOn").checked?0:1,img:(DATA.menuDia||{}).img||""},
+    cats
+  };
+}
+
+function downloadJSON(){
+  const blob=new Blob([JSON.stringify(collectData(),null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=FILE; a.click();
+  say("Descargado "+FILE);
+}
+
+async function copyJSON(){
+  await navigator.clipboard.writeText(JSON.stringify(collectData(),null,2));
+  say("JSON copiado al portapapeles.");
+}
+
+async function publish(){
+  const repo=$("repo").value.trim(), tk=$("token").value.trim();
+  if(!tk){say("Pegá tu token de GitHub para publicar.",false);return;}
+  try{localStorage.setItem("myc_gh_tk",tk);localStorage.setItem("myc_gh_repo",repo);}catch(e){}
+  const payload=collectData();
+  const url=`https://api.github.com/repos/${repo}/contents/${FILE}`;
+  const h={Authorization:"Bearer "+tk,Accept:"application/vnd.github+json"};
+  say("Publicando cambios...");
+  try{
+    let sha;
+    const g=await fetch(url,{headers:h});
+    if(g.ok) sha=(await g.json()).sha;
+    const bytes=new TextEncoder().encode(JSON.stringify(payload,null,2));
+    let bin=""; bytes.forEach(b=>bin+=String.fromCharCode(b));
+    const r=await fetch(url,{method:"PUT",headers:h,body:JSON.stringify({message:"Actualizar carta MYCFOODS",content:btoa(bin),sha})});
+    if(!r.ok) return say("GitHub rechazó el cambio ("+r.status+"). Revisá el token.",false);
+    say("Publicado. En 1-2 minutos se refleja para los clientes.");
+  }catch(e){say("Error de red al conectar con GitHub.",false);}
+}
+
+try{
+  const tk=localStorage.getItem("myc_gh_tk"); if(tk) $("token").value=tk;
+  const rp=localStorage.getItem("myc_gh_repo"); if(rp) $("repo").value=rp;
+}catch(e){}
+
+fetch("./"+FILE+"?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
+  if(d && d.cats) DATA=Object.assign({},DATA,d);
+  loadToUI();
+}).catch(()=>loadToUI());
+</script>
+</body>
+</html>
