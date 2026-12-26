@@ -35,7 +35,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:
 .thumb-btn img{width:100%;height:100%;object-fit:cover;display:block}
 .p-fields{display:grid;grid-template-columns:1fr 110px 85px auto;gap:8px;align-items:center}
 .p-sub{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px;align-items:center}
-@media(max-width:720px){.p-fields{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.p-fields{grid-template-columns:1fr 1fr}.p-sub{grid-template-columns:1fr}}
 
 .pct-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pct-btn{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer}
@@ -106,6 +106,17 @@ input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:
   <div class="card">
     <div class="toolbar" style="justify-content:space-between">
       <div>
+        <h2 style="margin:0">Cupones y promos</h2>
+        <div style="color:var(--mute);font-size:13px">Cambiá el código cuando quieras y definí % OFF, monto fijo o regalo, con días, horario y vencimiento.</div>
+      </div>
+      <button class="btn sec" onclick="addCoupon()">+ Nuevo cupón</button>
+    </div>
+    <div id="couponsList"></div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar" style="justify-content:space-between">
+      <div>
         <h2 style="margin:0">Completá tu pedido (upsell en carrito)</h2>
         <div style="color:var(--mute);font-size:13px">Elegí bebidas, postres o extras para tentar al cliente antes de enviar.</div>
       </div>
@@ -150,7 +161,7 @@ const FILE="datos.json", PCTS=[0,5,10,15,20,25];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-let DATA={ofertas:[],upsell:[],menuDia:{d:"Consultá el menú de hoy.",p:13500,off:0,img:""},cats:{}};
+let DATA={ofertas:[],cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy.",p:13500,off:0,img:""},cats:{}};
 let curCat="", imgList=[], pickTarget=null;
 
 function say(t,ok=true){$("msg").textContent=t;$("msg").className="msg "+(ok?"ok":"err");}
@@ -174,11 +185,62 @@ function loadToUI(){
   $("mdDesc").value=md.d||""; $("mdPrice").value=md.p||13500; $("mdOn").checked=!md.off;
   $("mdThumb").innerHTML=thumbHTML(md.img);
   renderOffers();
+  renderCoupons();
   renderUpsell();
   const keys=Object.keys(DATA.cats||{});
   if(!curCat || !DATA.cats[curCat]) curCat=keys[0]||"";
   $("catSel").innerHTML=keys.map(k=>`<option${k===curCat?" selected":""}>${esc(k)}</option>`).join("");
   renderProds();
+}
+
+function addCoupon(){
+  if(!Array.isArray(DATA.cupones)) DATA.cupones=[];
+  DATA.cupones.unshift({code:"",type:"percent",value:10,gift:"",minTotal:0,days:[],startTime:"",endTime:"",expiresAt:"",active:true});
+  renderCoupons();
+}
+
+function toggleCouponDay(i,day){
+  const c=DATA.cupones[i];
+  const set=new Set(c.days||[]);
+  set.has(day)?set.delete(day):set.add(day);
+  c.days=[...set].sort();
+  renderCoupons();
+}
+
+function renderCoupons(){
+  const list=DATA.cupones||[];
+  const dNames=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  $("couponsList").innerHTML=list.map((c,i)=>{
+    const days=new Set(c.days||[]);
+    const isGift=c.type==="gift";
+    return `<div class="prod" style="grid-template-columns:1fr;border-bottom:1px solid var(--line)">
+      <div>
+        <div class="p-fields" style="grid-template-columns:1fr 135px 115px auto">
+          <input placeholder="Código (ej: FLANCONDULCE)" value="${esc(c.code||"")}" oninput="DATA.cupones[${i}].code=this.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'')">
+          <select onchange="DATA.cupones[${i}].type=this.value;renderCoupons()">
+            <option value="percent"${c.type==="percent"?" selected":""}>% Descuento</option>
+            <option value="fixed"${c.type==="fixed"?" selected":""}>$ Fijo</option>
+            <option value="gift"${isGift?" selected":""}>Regalo</option>
+          </select>
+          <input placeholder="${isGift?"0":"Valor"}" inputmode="numeric" value="${c.value||0}" oninput="DATA.cupones[${i}].value=Number(this.value.replace(/\\D/g,''))||0">
+          <button class="btn bad" onclick="DATA.cupones.splice(${i},1);renderCoupons()">Borrar</button>
+        </div>
+        <div class="p-sub" style="grid-template-columns:1fr 115px 115px 145px">
+          <input placeholder="Regalo / texto (ej: Flan con dulce de leche)" value="${esc(c.gift||"")}" oninput="DATA.cupones[${i}].gift=this.value">
+          <input placeholder="Desde HH:MM" value="${esc(c.startTime||"")}" oninput="DATA.cupones[${i}].startTime=this.value">
+          <input placeholder="Hasta HH:MM" value="${esc(c.endTime||"")}" oninput="DATA.cupones[${i}].endTime=this.value">
+          <input type="date" value="${esc(c.expiresAt||"")}" oninput="DATA.cupones[${i}].expiresAt=this.value">
+        </div>
+        <div class="p-sub" style="grid-template-columns:170px 1fr auto">
+          <input placeholder="Mínimo compra ($)" inputmode="numeric" value="${c.minTotal||0}" oninput="DATA.cupones[${i}].minTotal=Number(this.value.replace(/\\D/g,''))||0">
+          <div class="pct-bar" style="margin:0">
+            ${dNames.map((n,d)=>`<button type="button" class="pct-btn${days.has(d)?" on":""}" onclick="toggleCouponDay(${i},${d})">${n}</button>`).join("")}
+          </div>
+          <label class="pill" style="margin:0"><input type="checkbox" ${c.active!==false?"checked":""} onchange="DATA.cupones[${i}].active=this.checked"> Activo</label>
+        </div>
+      </div>
+    </div>`;
+  }).join("") || `<p style="color:var(--mute);margin:6px 0">Sin cupones cargados.</p>`;
 }
 
 function renderUpsell(){
@@ -341,6 +403,18 @@ function collectData(){
   return {
     ofertas:(DATA.ofertas||[]).filter(o=>(o.t&&o.t.trim())||(o.ref&&o.ref.trim())).map(o=>({
       t:(o.t||"").trim(),d:(o.d||"").trim(),p:Number(o.p)||0,img:(o.img||"").trim(),ref:(o.ref||"").trim(),offPct:Number(o.offPct)||0
+    })),
+    cupones:(DATA.cupones||[]).filter(c=>c.code && c.code.trim()).map(c=>({
+      code:c.code.trim().toUpperCase(),
+      type:c.type||"percent",
+      value:Number(c.value)||0,
+      gift:(c.gift||"").trim(),
+      minTotal:Number(c.minTotal)||0,
+      days:Array.isArray(c.days)?c.days:[],
+      startTime:(c.startTime||"").trim(),
+      endTime:(c.endTime||"").trim(),
+      expiresAt:(c.expiresAt||"").trim(),
+      active:c.active!==false
     })),
     upsell:(DATA.upsell||[]).map(r=>String(r||"").trim()).filter(Boolean),
     menuDia:{d:$("mdDesc").value.trim(),p:Number(String($("mdPrice").value).replace(/\D/g,""))||13500,off:$("mdOn").checked?0:1,img:(DATA.menuDia||{}).img||""},
