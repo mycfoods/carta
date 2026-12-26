@@ -53,6 +53,7 @@ button{cursor:pointer}
 .of-b{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .of h3{font-size:20px}
 .of p{margin:0;color:var(--mute);font-size:14px}
+.of-badge{display:inline-block;width:fit-content;padding:3px 8px;border-radius:99px;background:var(--gold);color:var(--on);font-size:11px;font-weight:700}
 .of-ft{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .of-dots{display:flex;justify-content:center;gap:6px;padding:12px 16px 0 0}
 .of-dots span{width:7px;height:7px;border-radius:99px;background:rgba(7,7,7,.28);transition:.25s}
@@ -198,8 +199,8 @@ let cart=[], currentCat="", isDelivery=true, ofTimer=null, ofIdx=0;
 function updateStatus(){
   const now=new Date(), day=now.getDay(), mins=now.getHours()*60+now.getMinutes();
   let open=false, txt="Cerrado";
-  if(day>=1 && day<=5 && mins>=480 && mins<=1200){open=true;txt="Abierto · hasta 20:00";}
-  else if(day===6 && mins>=600 && mins<=900){open=true;txt="Abierto · hasta 15:00";}
+  if(day>=1 && day<=5 && mins>=480 && mins<=1080){open=true;txt="Abierto · hasta 18:00";}
+  else if(day===6 && mins>=600 && mins<=960){open=true;txt="Abierto · hasta 16:00";}
   $("status").classList.toggle("closed",!open);
   $("statusTxt").textContent=txt;
 }
@@ -207,6 +208,25 @@ function updateStatus(){
 function toast(t){
   const el=$("toast"); el.textContent=t; el.classList.add("on");
   clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("on"),1600);
+}
+
+function findProductByRef(ref){
+  if(!ref) return null;
+  const [cat,name]=String(ref).split("::");
+  const list=(DATA.cats && DATA.cats[cat]) || [];
+  return list.find(x=>x.n===name) || null;
+}
+
+function getOfferState(o){
+  const pct=Math.max(0,Math.min(90,Number(o.offPct)||0));
+  const prod=findProductByRef(o.ref);
+  const base=prod && Number(prod.p)>0 ? Number(prod.p) : (Number(o.p)||0);
+  const title=(o.t && o.t.trim()) || (prod ? prod.n : "Oferta");
+  const finalPrice=base>0 && pct>0 ? Math.round((base*(100-pct))/100/100)*100 : base;
+  const rawDesc=(o.d && o.d.trim()) || "";
+  const desc=pct>0 ? (rawDesc ? `${rawDesc} · ${pct}% de descuento` : `${pct}% de descuento`) : rawDesc;
+  const hiddenByStock=Boolean(prod && prod.off);
+  return {title,base,finalPrice,pct,desc,hasPrice:base>0,hiddenByStock,img:o.img||(prod&&prod.img)||""};
 }
 
 function getAllCategories(){
@@ -222,10 +242,15 @@ function getAllCategories(){
 
 function qtyInCart(name){return (cart.find(i=>i.n===name)||{}).q||0;}
 
-function addItem(name,price){
-  const found=cart.find(i=>i.n===name);
-  if(found) found.q++; else cart.push({n:name,p:Number(price)||0,q:1});
-  saveCart(); syncUI(); toast("Agregado: "+name);
+function addItem(name,price,basePrice=null,pct=0){
+  const p=Number(price)||0;
+  const b=basePrice!=null ? Number(basePrice) : p;
+  const dPct=Number(pct)||0;
+  const found=cart.find(i=>i.n===name && i.p===p && (i.pct||0)===dPct);
+  if(found) found.q++;
+  else cart.push({n:name,p,base:b,pct:dPct,q:1});
+  saveCart(); syncUI();
+  toast(dPct>0 ? `Agregado con ${dPct}% OFF: ${name}` : `Agregado: ${name}`);
 }
 
 function changeQty(name,delta){
@@ -303,25 +328,29 @@ function initOfCarousel(n){
 }
 
 function render(){
-  const offers=DATA.ofertas||[];
+  const offers=(DATA.ofertas||[]).filter(o=>!getOfferState(o).hiddenByStock);
   $("of").style.display=offers.length?"block":"none";
   $("of").innerHTML=`
     <div class="of-hd">
       <h2>★ OFERTAS</h2>
       ${offers.length>1?`<div class="of-nav"><button onclick="moveOf(-1)" aria-label="Anterior">‹</button><button onclick="moveOf(1)" aria-label="Siguiente">›</button></div>`:""}
     </div>
-    <div class="sc" id="ofSc">${offers.map(o=>`
-      <div class="of">
-        ${o.img?`<img class="of-img" src="${esc(o.img)}" alt="${esc(o.t)}" loading="lazy">`:""}
+    <div class="sc" id="ofSc">${offers.map(o=>{
+      const st=getOfferState(o);
+      const cartName="Oferta: "+st.title+(st.pct?` (${st.pct}% desc.)`:"");
+      return `<div class="of">
+        ${st.img?`<img class="of-img" src="${esc(st.img)}" alt="${esc(st.title)}" loading="lazy">`:""}
         <div class="of-b">
-          <h3>${esc(o.t)}</h3>
-          ${o.d?`<p>${esc(o.d)}</p>`:""}
+          ${st.pct>0?`<span class="of-badge">${st.pct}% de descuento</span>`:""}
+          <h3>${esc(st.title)}</h3>
+          ${st.desc?`<p>${esc(st.desc)}</p>`:""}
           <div class="of-ft">
-            <span class="pr">${o.p>0?money(o.p):""}</span>
-            ${o.p>0?`<button class="add" onclick="addItem('${jsEsc("Oferta: "+o.t)}',${Number(o.p)})">+ Pedir</button>`:""}
+            <span class="pr">${st.hasPrice?money(st.base):""}</span>
+            ${st.hasPrice?`<button class="add" onclick="addItem('${jsEsc(cartName)}',${st.finalPrice},${st.base},${st.pct})">+ Pedir</button>`:""}
           </div>
         </div>
-      </div>`).join("")}</div>
+      </div>`;
+    }).join("")}</div>
     ${offers.length>1?`<div class="of-dots" id="ofDots">${offers.map((_,i)=>`<span class="${i===0?"on":""}"></span>`).join("")}</div>`:""}`;
   initOfCarousel(offers.length);
 
@@ -402,15 +431,17 @@ function syncUI(){
   $("fn").textContent=count;
   $("ft").textContent=money(total);
   $("tt").textContent=money(total);
-  $("ci").innerHTML=cart.length ? cart.map(i=>`
-    <div class="ln">
-      <div><b>${esc(i.n)}</b><br><small style="color:var(--mute)">${money(i.p)} c/u</small></div>
+  $("ci").innerHTML=cart.length ? cart.map(i=>{
+    const descTag=i.pct>0 ? ` <span style="color:var(--ok);font-size:12px">(-${i.pct}% · antes ${money(i.base||i.p)})</span>` : "";
+    return `<div class="ln">
+      <div><b>${esc(i.n)}</b>${descTag}<br><small style="color:var(--mute)">${money(i.p)} c/u</small></div>
       <div class="stepper">
         <button onclick="changeQty('${jsEsc(i.n)}',-1)">−</button>
         <span>${i.q}</span>
         <button onclick="changeQty('${jsEsc(i.n)}',1)">+</button>
       </div>
-    </div>`).join("") : `<p style="color:var(--mute)">Tu carrito está vacío.</p>`;
+    </div>`;
+  }).join("") : `<p style="color:var(--mute)">Tu carrito está vacío.</p>`;
   if(currentCat) renderCatBody(getAllCategories());
   if($("q").value.trim()) renderSearch();
 }
@@ -426,7 +457,10 @@ function sendWA(){
   try{localStorage.setItem("myc_user",JSON.stringify({nm,ad,pg,del:isDelivery}));}catch(e){}
   const total=cart.reduce((s,i)=>s+i.q*i.p,0);
   const msg="Hola MYCFOODS, quiero hacer este pedido:\n"+
-    cart.map(i=>`• ${i.q} × ${i.n} (${money(i.q*i.p)})`).join("\n")+
+    cart.map(i=>{
+      const extra=i.pct>0 ? ` [${i.pct}% OFF, antes ${money((i.base||i.p)*i.q)}]` : "";
+      return `• ${i.q} × ${i.n} (${money(i.q*i.p)})${extra}`;
+    }).join("\n")+
     `\n\nTotal: ${money(total)}\nNombre: ${nm}\nEntrega: ${isDelivery?"Delivery (Tigre Centro)":"Retiro en local"}\n`+
     (isDelivery?`Dirección: ${ad}\n`:"")+`Horario: ${hr}\nPago: ${pg}`+(nt?`\nNotas: ${nt}`:"");
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
