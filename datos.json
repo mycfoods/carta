@@ -34,10 +34,9 @@
     }
   ],
   "upsell": [
-    "Bebidas::Coca Cola 600ml",
-    "Bebidas::Coca Cola Zero 600ml",
     "Bebidas::Agua sin Gas",
-    "Empanadas::Empanada de Carne a Cuchillo"
+    "Empanadas::Empanada de Carne a Cuchillo",
+    "Bebidas::Coca Cola Zero 600ml"
   ],
   "menuDia": {
     "d": "Wok de vegetales y pollo",
