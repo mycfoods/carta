@@ -21,8 +21,19 @@ button{cursor:pointer}
 .status{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surf);white-space:nowrap;display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .status.closed .dot{background:var(--bad)}
-.search-wrap{max-width:960px;margin:0 auto;padding:0 16px 12px}
+
+.search-wrap{position:relative;max-width:960px;margin:0 auto;padding:0 16px 12px}
 .search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--tx)}
+.search-drop{position:absolute;left:16px;right:16px;top:calc(100% - 6px);z-index:45;max-height:62vh;overflow-y:auto;background:var(--surf);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.65);display:none}
+.search-drop.on{display:block}
+.sr-it{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.sr-it:last-child{border-bottom:0}
+.sr-it:hover{background:var(--surf2)}
+.sr-th{width:46px;height:46px;border-radius:9px;object-fit:cover;background:var(--surf2);border:1px solid var(--line)}
+.sr-name{font-weight:700;font-size:14px;line-height:1.2}
+.sr-meta{font-size:12px;color:var(--mute)}
+.sr-pr{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--gold);font-size:15px;white-space:nowrap}
+.sr-empty{padding:14px;color:var(--mute);font-size:14px;margin:0}
 
 .home{max-width:960px;margin:0 auto;padding:22px 16px 36px}
 .tag{margin:0 0 8px;color:var(--mute);letter-spacing:.14em;font-size:12px}
@@ -30,14 +41,22 @@ button{cursor:pointer}
 .home h1 span{color:var(--gold)}
 
 #of{margin-top:20px;border-radius:18px;background:var(--gold);color:var(--on);padding:16px 0 16px 16px}
-#of h2{font-size:clamp(26px,7vw,38px);margin-bottom:10px}
-#of .sc{display:flex;gap:10px;overflow-x:auto;padding-right:16px;scroll-snap-type:x mandatory}
+.of-hd{display:flex;align-items:center;justify-content:space-between;padding-right:16px;margin-bottom:10px}
+.of-hd h2{font-size:clamp(26px,7vw,38px);margin:0}
+.of-nav{display:flex;gap:6px}
+.of-nav button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(7,7,7,.14);color:var(--on);font-size:20px;font-weight:700;display:grid;place-items:center}
+.of-nav button:hover{background:var(--on);color:var(--gold)}
+#of .sc{display:flex;gap:10px;overflow-x:auto;padding-right:16px;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#of .sc::-webkit-scrollbar{display:none}
 .of{flex:none;width:min(265px,80%);scroll-snap-align:start;background:var(--on);color:var(--tx);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .of-img{width:100%;height:130px;object-fit:cover;display:block}
 .of-b{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .of h3{font-size:20px}
 .of p{margin:0;color:var(--mute);font-size:14px}
 .of-ft{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.of-dots{display:flex;justify-content:center;gap:6px;padding:12px 16px 0 0}
+.of-dots span{width:7px;height:7px;border-radius:99px;background:rgba(7,7,7,.28);transition:.25s}
+.of-dots span.on{width:20px;background:var(--on)}
 
 .cats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
 @media(min-width:720px){.cats{grid-template-columns:repeat(3,1fr)}}
@@ -93,6 +112,8 @@ input,select,textarea{display:block;width:100%;margin-top:5px;padding:11px 13px;
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{max-width:960px;margin:0 auto;padding:24px 16px 110px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:grid;gap:6px}
 footer a{color:var(--gold)}
+.review-btn{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 16px;border-radius:99px;border:1px solid var(--gold);background:rgba(232,185,35,.12);color:var(--gold);font-weight:700;text-decoration:none;width:fit-content}
+.review-btn:hover{background:var(--gold);color:var(--on)}
 </style>
 </head>
 <body>
@@ -102,7 +123,8 @@ footer a{color:var(--gold)}
     <div class="status" id="status"><span class="dot"></span><span id="statusTxt">Verificando...</span></div>
   </div>
   <div class="search-wrap">
-    <input class="search" id="q" type="search" placeholder="Buscar wrap, milanesa, empanada, coca..." oninput="renderSearch()">
+    <input class="search" id="q" type="search" autocomplete="off" placeholder="Buscar wrap, milanesa, empanada, coca..." oninput="renderSearch()" onfocus="renderSearch()">
+    <div class="search-drop" id="searchDrop"></div>
   </div>
 </header>
 
@@ -110,7 +132,6 @@ footer a{color:var(--gold)}
   <p class="tag">MARKET & CATERING · TIGRE CENTRO</p>
   <h1>PEDÍ <span>RÁPIDO</span></h1>
   <div id="of"></div>
-  <div id="searchResults"></div>
   <div class="cats" id="cats"></div>
 </main>
 
@@ -119,6 +140,7 @@ footer a{color:var(--gold)}
   <span>Luis Pereyra 440, Tigre Centro · <a href="https://www.google.com/maps/search/?api=1&query=Luis+Pereyra+440+Tigre+Buenos+Aires" target="_blank" rel="noopener">Mapa</a></span>
   <span>Lun a Vie 08:00–20:00 · Sáb 10:00–15:00 · Dom/Feriados cerrado</span>
   <span>WhatsApp <a href="https://wa.me/541176006544" target="_blank" rel="noopener">11 7600-6544</a> · <a href="https://www.instagram.com/mycfoodsok/" target="_blank" rel="noopener">@mycfoodsok</a></span>
+  <a class="review-btn" href="https://g.page/r/CS1XFyP1ezQhEAE/review" target="_blank" rel="noopener">★ Dejanos tu reseña en Google</a>
 </footer>
 
 <section class="view" id="viewCat">
@@ -171,7 +193,7 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const jsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 
 let DATA={ofertas:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
-let cart=[], currentCat="", isDelivery=true;
+let cart=[], currentCat="", isDelivery=true, ofTimer=null, ofIdx=0;
 
 function updateStatus(){
   const now=new Date(), day=now.getDay(), mins=now.getHours()*60+now.getMinutes();
@@ -249,21 +271,59 @@ function itemRow(x,catLabel){
   </div>`;
 }
 
+function moveOf(dir){
+  const sc=$("ofSc"); if(!sc) return;
+  const cards=sc.querySelectorAll(".of");
+  if(cards.length<2) return;
+  ofIdx=(ofIdx+dir+cards.length)%cards.length;
+  sc.scrollTo({left:cards[ofIdx].offsetLeft - sc.offsetLeft, behavior:"smooth"});
+  updateOfDots();
+}
+function updateOfDots(){
+  const dots=$("ofDots"); if(!dots) return;
+  dots.querySelectorAll("span").forEach((s,i)=>s.classList.toggle("on",i===ofIdx));
+}
+function initOfCarousel(n){
+  clearInterval(ofTimer);
+  ofIdx=0;
+  if(n<2) return;
+  const sc=$("ofSc");
+  const start=()=>{clearInterval(ofTimer); ofTimer=setInterval(()=>moveOf(1),3500);};
+  const stop=()=>clearInterval(ofTimer);
+  sc.addEventListener("pointerenter",stop);
+  sc.addEventListener("pointerleave",start);
+  sc.addEventListener("touchstart",stop,{passive:true});
+  sc.addEventListener("touchend",()=>setTimeout(start,4000),{passive:true});
+  sc.addEventListener("scroll",()=>{
+    const cards=[...sc.querySelectorAll(".of")];
+    const nearest=cards.reduce((best,el,i)=>Math.abs(el.offsetLeft-sc.offsetLeft-sc.scrollLeft)<Math.abs(cards[best].offsetLeft-sc.offsetLeft-sc.scrollLeft)?i:best,0);
+    ofIdx=nearest; updateOfDots();
+  },{passive:true});
+  start();
+}
+
 function render(){
   const offers=DATA.ofertas||[];
   $("of").style.display=offers.length?"block":"none";
-  $("of").innerHTML=`<h2>★ OFERTAS</h2><div class="sc">${offers.map(o=>`
-    <div class="of">
-      ${o.img?`<img class="of-img" src="${esc(o.img)}" alt="${esc(o.t)}" loading="lazy">`:""}
-      <div class="of-b">
-        <h3>${esc(o.t)}</h3>
-        ${o.d?`<p>${esc(o.d)}</p>`:""}
-        <div class="of-ft">
-          <span class="pr">${o.p>0?money(o.p):""}</span>
-          ${o.p>0?`<button class="add" onclick="addItem('${jsEsc("Oferta: "+o.t)}',${Number(o.p)})">+ Pedir</button>`:""}
+  $("of").innerHTML=`
+    <div class="of-hd">
+      <h2>★ OFERTAS</h2>
+      ${offers.length>1?`<div class="of-nav"><button onclick="moveOf(-1)" aria-label="Anterior">‹</button><button onclick="moveOf(1)" aria-label="Siguiente">›</button></div>`:""}
+    </div>
+    <div class="sc" id="ofSc">${offers.map(o=>`
+      <div class="of">
+        ${o.img?`<img class="of-img" src="${esc(o.img)}" alt="${esc(o.t)}" loading="lazy">`:""}
+        <div class="of-b">
+          <h3>${esc(o.t)}</h3>
+          ${o.d?`<p>${esc(o.d)}</p>`:""}
+          <div class="of-ft">
+            <span class="pr">${o.p>0?money(o.p):""}</span>
+            ${o.p>0?`<button class="add" onclick="addItem('${jsEsc("Oferta: "+o.t)}',${Number(o.p)})">+ Pedir</button>`:""}
+          </div>
         </div>
-      </div>
-    </div>`).join("")}</div>`;
+      </div>`).join("")}</div>
+    ${offers.length>1?`<div class="of-dots" id="ofDots">${offers.map((_,i)=>`<span class="${i===0?"on":""}"></span>`).join("")}</div>`:""}`;
+  initOfCarousel(offers.length);
 
   const cats=getAllCategories(), keys=Object.keys(cats);
   $("cats").innerHTML=keys.map((k,i)=>{
@@ -273,26 +333,40 @@ function render(){
   }).join("");
 
   if(currentCat && cats[currentCat]) renderCatBody(cats);
-  renderSearch();
+  if($("q").value.trim()) renderSearch();
   syncUI();
 }
 
 function renderSearch(){
-  const term=$("q").value.trim().toLowerCase();
-  if(!term){$("searchResults").innerHTML="";return;}
+  const term=$("q").value.trim().toLowerCase(), drop=$("searchDrop");
+  if(!term){drop.classList.remove("on");drop.innerHTML="";return;}
   const cats=getAllCategories(), hits=[];
   for(const [k,list] of Object.entries(cats)){
     for(const x of list){
       if((x.n+" "+(x.d||"")+" "+k).toLowerCase().includes(term)) hits.push({x,k});
     }
   }
-  $("searchResults").innerHTML=hits.length
-    ? `<h2 style="font-size:24px;margin:20px 0 6px">Resultados (${hits.length})</h2>`+hits.map(h=>itemRow(h.x,h.k)).join("")
-    : `<p style="color:var(--mute);margin-top:16px">No encontramos productos con "${esc(term)}".</p>`;
+  drop.innerHTML=hits.length ? hits.slice(0,12).map(({x,k})=>{
+    const q=qtyInCart(x.n), safeN=jsEsc(x.n);
+    const thumb=x.img?`<img class="sr-th" src="${esc(x.img)}" alt="">`:`<div class="sr-th"></div>`;
+    const btn=q>0
+      ? `<div class="stepper"><button onclick="changeQty('${safeN}',-1)">−</button><span>${q}</span><button onclick="changeQty('${safeN}',1)">+</button></div>`
+      : `<button class="add" style="padding:6px 12px;font-size:13px" onclick="addItem('${safeN}',${Number(x.p)||0})">+ Agregar</button>`;
+    return `<div class="sr-it">
+      ${thumb}
+      <div>
+        <div class="sr-name">${esc(x.n)}</div>
+        <div class="sr-meta">${esc(k)} · <span class="sr-pr">${money(x.p)}</span></div>
+      </div>
+      ${btn}
+    </div>`;
+  }).join("") : `<p class="sr-empty">No encontramos productos con "${esc(term)}".</p>`;
+  drop.classList.add("on");
 }
 
 function openCat(name){
   currentCat=name;
+  $("searchDrop").classList.remove("on");
   $("viewCat").classList.add("on");
   $("viewCat").scrollTop=0;
   renderCatBody(getAllCategories());
@@ -357,6 +431,13 @@ function sendWA(){
     (isDelivery?`Dirección: ${ad}\n`:"")+`Horario: ${hr}\nPago: ${pg}`+(nt?`\nNotas: ${nt}`:"");
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
 }
+
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".search-wrap")) $("searchDrop").classList.remove("on");
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") $("searchDrop").classList.remove("on");
+});
 
 updateStatus();
 loadSaved();
