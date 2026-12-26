@@ -4,13 +4,17 @@
       "t": "Sandwichs de queso y tomate",
       "d": "10% DE DESCUENTO",
       "p": 12000,
-      "img": ""
+      "img": "",
+      "ref": "",
+      "offPct": 10
     },
     {
       "t": "Tarta de jamon y queso",
       "d": "10% DE DESCUENTO",
       "p": 12000,
-      "img": ""
+      "img": "",
+      "ref": "",
+      "offPct": 10
     }
   ],
   "menuDia": {
