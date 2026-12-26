@@ -1,19 +1,19 @@
 {
   "ofertas": [
     {
-      "t": "Sandwichs de queso y tomate",
+      "t": "",
       "d": "10% DE DESCUENTO",
-      "p": 12000,
+      "p": 0,
       "img": "",
-      "ref": "",
+      "ref": "Wraps::Wrap de Pollo",
       "offPct": 10
     },
     {
-      "t": "Tarta de jamon y queso",
+      "t": "",
       "d": "10% DE DESCUENTO",
-      "p": 12000,
+      "p": 0,
       "img": "",
-      "ref": "",
+      "ref": "Wraps::Wrap Ceasar",
       "offPct": 10
     }
   ],
