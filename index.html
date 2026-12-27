@@ -134,6 +134,20 @@ html.intro-done #intro{display:none}
 .coupon-row{display:flex;gap:8px;margin-top:5px}
 .coupon-row input{margin:0;text-transform:uppercase}
 
+.transfer-inline{
+  display:none;
+  margin:-2px 0 11px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:rgba(232,185,35,.06);
+  font-size:12.5px;
+  line-height:1.4;
+  color:var(--tx)
+}
+.transfer-inline.on{display:block}
+.transfer-inline strong{color:var(--gold);display:block;margin-bottom:2px}
+
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .seg button{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
 .seg button.on{border-color:var(--gold);background:rgba(232,185,35,.14);color:var(--gold)}
@@ -242,12 +256,16 @@ footer a{color:var(--gold)}
       <label id="adl">Dirección en Tigre Centro *<input id="ad" autocomplete="street-address"></label>
       <label>Horario deseado *<input id="hr" placeholder="Ej: hoy 13:30"></label>
       <label>Forma de pago *
-        <select id="pg">
+        <select id="pg" onchange="syncTransferInline()">
           <option>Efectivo</option>
           <option>Transferencia</option>
           <option>Tarjeta de Débito / Crédito</option>
         </select>
       </label>
+      <div class="transfer-inline" id="transferInline" aria-live="polite">
+        <strong>Pago por transferencia</strong>
+        Vas a ver el alias y los datos para transferir recién al enviar el pedido por WhatsApp, dentro del mismo mensaje. Ahí adjuntás el comprobante para confirmar.
+      </div>
       <label>Aclaraciones (opcional)<textarea id="nt" rows="2"></textarea></label>
     </div>
     <div class="ft">
@@ -266,8 +284,20 @@ const $=id=>document.getElementById(id), money=n=>"$"+Number(n||0).toLocaleStrin
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const jsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 
-let DATA={ofertas:[],ofertasOff:0,cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
+let DATA={ofertas:[],ofertasOff:0,cupones:[],upsell:[],pago:{alias:"",bank:"",holder:"",cbu:"",note:""},menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
 let cart=[], currentCat="", isDelivery=true, ofTimer=null, ofIdx=0, appliedCoupon="";
+
+function hasTransferData(){
+  const p=(DATA && DATA.pago) || {};
+  return Boolean((p.alias && String(p.alias).trim()) || (p.cbu && String(p.cbu).trim()));
+}
+
+function syncTransferInline(){
+  const box=$("transferInline");
+  if(!box) return;
+  const isTr=$("pg") && $("pg").value==="Transferencia";
+  box.classList.toggle("on", Boolean(isTr && hasTransferData()));
+}
 
 function enter(){
   const el=$("intro");
@@ -449,6 +479,7 @@ function loadSaved(){
     if(u.pg) $("pg").value=u.pg;
     if(typeof u.del==="boolean") setDelivery(u.del);
   }catch(e){}
+  syncTransferInline();
 }
 
 function itemRow(x,catLabel){
@@ -539,6 +570,7 @@ function render(){
   if(currentCat && cats[currentCat]) renderCatBody(cats);
   if($("q").value.trim()) renderSearch();
   syncUI();
+  syncTransferInline();
 }
 
 function renderSearch(){
@@ -596,7 +628,7 @@ function setDelivery(del){
   $("adl").style.display=del?"block":"none";
 }
 
-function openCart(){$("dw").classList.add("on");}
+function openCart(){$("dw").classList.add("on");syncTransferInline();}
 function closeCart(){$("dw").classList.remove("on");}
 
 function syncUI(){
@@ -659,6 +691,21 @@ function sendWA(){
   const cpText=(cpEval && cpEval.ok)
     ? `\nCupón: ${appliedCoupon} (${discount>0?`-${money(discount)}`:(cpEval.coupon.gift||"Regalo")})`
     : "";
+
+  let transferBlock="";
+  if(pg==="Transferencia"){
+    const p=(DATA && DATA.pago) || {};
+    const lines=[];
+    if(p.alias && String(p.alias).trim()) lines.push(`Alias: ${String(p.alias).trim()}`);
+    if(p.cbu && String(p.cbu).trim()) lines.push(`CBU/CVU: ${String(p.cbu).trim()}`);
+    if(p.holder && String(p.holder).trim()) lines.push(`Titular: ${String(p.holder).trim()}`);
+    if(p.bank && String(p.bank).trim()) lines.push(`Banco/Billetera: ${String(p.bank).trim()}`);
+    if(lines.length){
+      const note=(p.note && String(p.note).trim()) || "Enviá el comprobante por este chat para confirmar.";
+      transferBlock=`\n\n*Datos para transferencia:*\n${lines.join("\n")}\n${note}`;
+    }
+  }
+
   const msg="Hola MYCFOODS, quiero hacer este pedido:\n"+
     cart.map(i=>{
       const extra=i.pct>0 ? ` [${i.pct}% OFF, antes ${money((i.base||i.p)*i.q)}]` : "";
@@ -666,7 +713,8 @@ function sendWA(){
     }).join("\n")+
     cpText+
     `\n\nTotal: ${money(total)}\nNombre: ${nm}\nEntrega: ${isDelivery?"Delivery (Tigre Centro)":"Retiro en local"}\n`+
-    (isDelivery?`Dirección: ${ad}\n`:"")+`Horario: ${hr}\nPago: ${pg}`+(nt?`\nNotas: ${nt}`:"");
+    (isDelivery?`Dirección: ${ad}\n`:"")+`Horario: ${hr}\nPago: ${pg}`+(nt?`\nNotas: ${nt}`:"")+
+    transferBlock;
   window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
 }
 
@@ -683,7 +731,7 @@ fetch(FILE+"?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
   if(d && d.cats) DATA=Object.assign({},DATA,d);
   render();
 }).catch(()=>render());
-  function joinBroadcast(){
+function joinBroadcast(){
   const nombre = (prompt("¿Cuál es tu nombre y apellido para sumarte a la lista de difusión de MYCFOODS?") || "").trim();
   const firma = nombre ? `Hola, soy ${nombre}` : "Hola";
   const msg =
@@ -691,7 +739,6 @@ fetch(FILE+"?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
     `Importante: ya te agendé como MYCFOODS (11 7600-6544) en mis contactos para que me lleguen las promos y el menú del día.`;
   window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
 }
-
 </script>
 </body>
 </html>
