@@ -151,6 +151,14 @@ footer{max-width:960px;margin:0 auto;padding:24px 16px 110px;border-top:1px soli
 footer a{color:var(--gold)}
 .review-btn{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:10px 16px;border-radius:99px;border:1px solid var(--gold);background:rgba(232,185,35,.12);color:var(--gold);font-weight:700;text-decoration:none;width:fit-content}
 .review-btn:hover{background:var(--gold);color:var(--on)}
+.broadcast-btn{
+  display:inline-flex;align-items:center;gap:8px;margin-top:6px;
+  padding:10px 16px;border-radius:99px;
+  border:1px solid var(--gold);background:var(--gold);color:var(--on);
+  font-weight:700;text-decoration:none;width:fit-content
+}
+.broadcast-btn:hover{filter:brightness(1.06)}
+
 .intro-link{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;font-size:13px;width:fit-content}
 </style>
 </head>
@@ -185,7 +193,10 @@ footer a{color:var(--gold)}
   <span>Luis Pereyra 440, Tigre Centro · <a href="https://www.google.com/maps/search/?api=1&query=Luis+Pereyra+440+Tigre+Buenos+Aires" target="_blank" rel="noopener">Mapa</a></span>
   <span>Lun a Vie 08:00–18:00 · Sáb 10:00–16:00 · Dom/Feriados cerrado</span>
   <span>WhatsApp <a href="https://wa.me/541176006544" target="_blank" rel="noopener">11 7600-6544</a> · <a href="https://www.instagram.com/mycfoodsok/" target="_blank" rel="noopener">@mycfoodsok</a></span>
-  <a class="review-btn" href="https://g.page/r/CS1XFyP1ezQhEAE/review" target="_blank" rel="noopener">★ Dejanos tu reseña en Google</a>
+  <a class="review-btn" href="https://g.page/r/CS1XFyP1ezQhEAE/review" target="_blank" rel="noopener">★ Dejanos tu reseña en Google</a><button type="button" class="broadcast-btn" onclick="joinBroadcast()">
+  📣 Sumarme a la lista de difusión
+</button>
+
   <button type="button" class="intro-link" onclick="replayIntro()">Ver bienvenida</button>
 </footer>
 
@@ -672,6 +683,15 @@ fetch(FILE+"?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
   if(d && d.cats) DATA=Object.assign({},DATA,d);
   render();
 }).catch(()=>render());
+  function joinBroadcast(){
+  const nombre = (prompt("¿Cuál es tu nombre y apellido para sumarte a la lista de difusión de MYCFOODS?") || "").trim();
+  const firma = nombre ? `Hola, soy ${nombre}` : "Hola";
+  const msg =
+    `${firma} y quiero sumarme a la lista de difusión de MYCFOODS.\n` +
+    `Importante: ya te agendé como MYCFOODS (11 7600-6544) en mis contactos para que me lleguen las promos y el menú del día.`;
+  window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+}
+
 </script>
 </body>
 </html>
