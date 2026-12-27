@@ -255,7 +255,7 @@ const $=id=>document.getElementById(id), money=n=>"$"+Number(n||0).toLocaleStrin
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const jsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 
-let DATA={ofertas:[],cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
+let DATA={ofertas:[],ofertasOff:0,cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
 let cart=[], currentCat="", isDelivery=true, ofTimer=null, ofIdx=0, appliedCoupon="";
 
 function enter(){
@@ -492,7 +492,7 @@ function initOfCarousel(n){
 }
 
 function render(){
-  const offers=(DATA.ofertas||[]).filter(o=>!getOfferState(o).hiddenByStock);
+  const offers = DATA.ofertasOff ? [] : (DATA.ofertas||[]).filter(o=>!getOfferState(o).hiddenByStock);
   $("of").style.display=offers.length?"block":"none";
   $("of").innerHTML=`
     <div class="of-hd">
