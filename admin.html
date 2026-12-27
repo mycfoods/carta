@@ -99,7 +99,7 @@ input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:
     <div class="toolbar" style="justify-content:space-between">
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <h2 style="margin:0">Ofertas</h2>
-        <label class="pill" style="margin:0"><input type="checkbox" id="offersBannerOn" checked onchange="DATA.ofertasOff=this.checked?0:1;renderOffers()"> Banner de ofertas disponible (visible)</label>
+        <label class="pill" style="margin:0"><input type="checkbox" id="offersBannerOn" checked onchange="DATA.ofertasOff=this.checked?0:1;renderOffers()"> Banner disponible (visible)</label>
       </div>
       <button class="btn sec" onclick="addOffer()">+ Nueva oferta</button>
     </div>
@@ -110,4 +110,111 @@ input,select,textarea{width:100%;margin-top:4px;padding:10px 12px;border-radius:
     <div class="toolbar" style="justify-content:space-between">
       <div>
         <h2 style="margin:0">Cupones y promos</h2>
-        <div style="color:var(--
+        <div style="color:var(--mute);font-size:13px">Cambiá el código cuando quieras y definí % OFF, monto fijo o regalo, con días, horario y vencimiento.</div>
+      </div>
+      <button class="btn sec" onclick="addCoupon()">+ Nuevo cupón</button>
+    </div>
+    <div id="couponsList"></div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar" style="justify-content:space-between">
+      <div>
+        <h2 style="margin:0">Completá tu pedido (upsell en carrito)</h2>
+        <div style="color:var(--mute);font-size:13px">Elegí bebidas, postres o extras para tentar al cliente antes de enviar.</div>
+      </div>
+      <button class="btn sec" onclick="addUpsell()">+ Agregar sugerencia</button>
+    </div>
+    <div id="upsellList"></div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <select id="catSel" style="max-width:250px" onchange="switchCat()"></select>
+      <button class="btn sec" onclick="addCat()">+ Nueva categoría</button>
+      <button class="btn sec" onclick="addProd()">+ Nuevo producto</button>
+      <input id="filterTxt" placeholder="Filtrar producto..." style="max-width:220px" oninput="renderProds()">
+    </div>
+    <div id="prods"></div>
+  </div>
+</div>
+
+<div class="modal" id="picker" onclick="if(event.target===this)closePicker()">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <b>Elegir foto de <span id="pDir">img/</span></b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label class="btn" style="margin:0;cursor:pointer">
+          + Subir foto nueva
+          <input type="file" accept="image/*" style="display:none" onchange="uploadNewPhoto(this)">
+        </label>
+        <button class="btn sec" onclick="pickImg('')">Quitar foto</button>
+        <button class="btn sec" onclick="closePicker()">Cerrar</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p class="msg" id="pMsg"></p>
+      <div class="gal" id="gal"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FILE="datos.json", PCTS=[0,5,10,15,20,25];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let DATA={ofertas:[],ofertasOff:0,cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy.",p:13500,off:0,img:""},cats:{}};
+let curCat="", imgList=[], pickTarget=null;
+
+function say(t,ok=true){$("msg").textContent=t;$("msg").className="msg "+(ok?"ok":"err");}
+function pSay(t,ok=true){$("pMsg").textContent=t;$("pMsg").className="msg "+(ok?"ok":"err");}
+function thumbHTML(src){return src ? `<img src="${esc(src)}" alt="">` : `<span>Elegir<br>foto</span>`;}
+
+function productRefOptions(selected){
+  let html=`<option value="">Manual (sin vincular a carta)</option>`;
+  for(const [cat,list] of Object.entries(DATA.cats||{})){
+    for(const x of (list||[])){
+      if(!x.n) continue;
+      const val=`${cat}::${x.n}`;
+      html+=`<option value="${esc(val)}"${val===selected?" selected":""}>${esc(cat)} — ${esc(x.n)} ($${x.p||0})</option>`;
+    }
+  }
+  return html;
+}
+
+function loadToUI(){
+  const md=DATA.menuDia||{};
+  $("mdDesc").value=md.d||""; $("mdPrice").value=md.p||13500; $("mdOn").checked=!md.off;
+  $("mdThumb").innerHTML=thumbHTML(md.img);
+  if($("offersBannerOn")) $("offersBannerOn").checked=!DATA.ofertasOff;
+  renderOffers();
+  renderCoupons();
+  renderUpsell();
+  const keys=Object.keys(DATA.cats||{});
+  if(!curCat || !DATA.cats[curCat]) curCat=keys[0]||"";
+  $("catSel").innerHTML=keys.map(k=>`<option${k===curCat?" selected":""}>${esc(k)}</option>`).join("");
+  renderProds();
+}
+
+function addCoupon(){
+  if(!Array.isArray(DATA.cupones)) DATA.cupones=[];
+  DATA.cupones.unshift({code:"",type:"percent",value:10,gift:"",minTotal:0,days:[],startTime:"",endTime:"",expiresAt:"",active:true});
+  renderCoupons();
+}
+
+function toggleCouponDay(i,day){
+  const c=DATA.cupones[i];
+  const set=new Set(c.days||[]);
+  set.has(day)?set.delete(day):set.add(day);
+  c.days=[...set].sort();
+  renderCoupons();
+}
+
+function renderCoupons(){
+  const list=DATA.cupones||[];
+  const dNames=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+  $("couponsList").innerHTML=list.map((c,i)=>{
+    const days=new Set(c.days||[]);
+    const isGift=c.type==="gift";
+    return `<div class="prod" style="grid-template-columns:
