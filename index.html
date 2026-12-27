@@ -85,6 +85,8 @@ html.intro-done #intro{display:none}
 .view.on{transform:none;visibility:visible}
 .view-hd{position:sticky;top:0;z-index:5;margin:0 -16px 14px;padding:12px 16px;background:rgba(7,7,7,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
 .pill-btn{background:var(--surf2);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.btn-clear{background:none;border:1px solid var(--bad);color:var(--bad);border-radius:99px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.btn-clear:hover{background:var(--bad);color:var(--on)}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .tab{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;white-space:nowrap}
 .tab.on{background:var(--gold);color:var(--on);border-color:var(--gold);font-weight:700}
@@ -160,10 +162,6 @@ footer a{color:var(--gold)}
   <button class="enter" onclick="enter()"><span>BIENVENIDOS</span><small>INGRESAR</small></button>
 </div>
 
-
-
-</div>
-
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">MYC<span>FOODS</span></div>
@@ -205,7 +203,13 @@ footer a{color:var(--gold)}
 <button id="fab" onclick="openCart()">🛒 <b id="fn">0</b> <span id="ft"></span></button>
 <div class="dw" id="dw" onclick="if(event.target===this)closeCart()">
   <aside>
-    <div class="hd"><h3 style="font-size:26px">Tu pedido</h3><button class="pill-btn" onclick="closeCart()">Cerrar</button></div>
+    <div class="hd">
+      <h3 style="font-size:26px">Tu pedido</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-clear" id="btnClearCart" onclick="clearCart()" style="display:none">Vaciar</button>
+        <button class="pill-btn" onclick="closeCart()">Cerrar</button>
+      </div>
+    </div>
     <div class="sc2">
       <div id="ci"></div>
       <div id="upsellBox"></div>
@@ -251,7 +255,7 @@ const $=id=>document.getElementById(id), money=n=>"$"+Number(n||0).toLocaleStrin
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const jsEsc=s=>String(s??"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
 
-let DATA={ofertas:[],cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
+let DATA={ofertas:[],ofertasOff:0,cupones:[],upsell:[],menuDia:{d:"Consultá el menú de hoy por WhatsApp.",p:13500,off:0,img:""},cats:{}};
 let cart=[], currentCat="", isDelivery=true, ofTimer=null, ofIdx=0, appliedCoupon="";
 
 function enter(){
@@ -296,7 +300,7 @@ function getOfferState(o){
   const finalPrice=base>0 && pct>0 ? Math.round((base*(100-pct))/100/100)*100 : base;
   const rawDesc=(o.d && o.d.trim()) || "";
   const desc=pct>0 ? (rawDesc ? `${rawDesc} · ${pct}% de descuento` : `${pct}% de descuento`) : rawDesc;
-  const hiddenByStock=Boolean(prod && prod.off);
+  const hiddenByStock=Boolean(o.off || (prod && prod.off));
   return {title,base,finalPrice,pct,desc,hasPrice:base>0,hiddenByStock,img:o.img||(prod&&prod.img)||""};
 }
 
@@ -411,6 +415,16 @@ function changeQty(name,delta){
   saveCart(); syncUI();
 }
 
+function clearCart(){
+  if(!cart.length) return;
+  cart=[];
+  appliedCoupon="";
+  if($("cpInput")) $("cpInput").value="";
+  saveCart();
+  syncUI();
+  toast("Carrito vaciado");
+}
+
 function saveCart(){
   try{localStorage.setItem("myc_cart",JSON.stringify(cart));}catch(e){}
 }
@@ -478,7 +492,7 @@ function initOfCarousel(n){
 }
 
 function render(){
-  const offers=(DATA.ofertas||[]).filter(o=>!getOfferState(o).hiddenByStock);
+  const offers=DATA.ofertasOff?[]:(DATA.ofertas||[]).filter(o=>!getOfferState(o).hiddenByStock);
   $("of").style.display=offers.length?"block":"none";
   $("of").innerHTML=`
     <div class="of-hd">
@@ -580,6 +594,8 @@ function syncUI(){
   const cpEval=appliedCoupon && cart.length ? evaluateCoupon(appliedCoupon,subtotal) : null;
   const discount=cpEval && cpEval.ok ? cpEval.discount : 0;
   const finalTotal=Math.max(0,subtotal-discount);
+
+  if($("btnClearCart")) $("btnClearCart").style.display=count>0?"inline-block":"none";
 
   $("fab").classList.toggle("on",count>0);
   $("fn").textContent=count;
