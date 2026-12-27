@@ -57,6 +57,13 @@
     "Empanadas::Empanada de Carne a Cuchillo",
     "Bebidas::Coca Cola Zero 600ml"
   ],
+  "pago": {
+    "alias": "MYCFOODS.MP",
+    "bank": "Mercado Pago",
+    "holder": "Ezequiel angel Cirilo",
+    "cbu": "",
+    "note": "Enviá el comprobante por este chat para confirmar."
+  },
   "menuDia": {
     "d": "Wok de vegetales y pollo",
     "p": 13500,
