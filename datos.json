@@ -1,4 +1,5 @@
 {
+  "ofertasOff": 1,
   "ofertas": [
     {
       "t": "",
@@ -6,7 +7,8 @@
       "p": 0,
       "img": "",
       "ref": "Minutas::Wok de Vegetales con Arroz",
-      "offPct": 25
+      "offPct": 25,
+      "off": 0
     },
     {
       "t": "",
@@ -14,7 +16,8 @@
       "p": 0,
       "img": "",
       "ref": "Minutas::Pechuga Grille con Ensalada",
-      "offPct": 15
+      "offPct": 15,
+      "off": 0
     },
     {
       "t": "",
@@ -22,7 +25,8 @@
       "p": 0,
       "img": "",
       "ref": "Wraps::Wrap de Pollo",
-      "offPct": 10
+      "offPct": 10,
+      "off": 0
     },
     {
       "t": "",
@@ -30,7 +34,8 @@
       "p": 0,
       "img": "",
       "ref": "Wraps::Wrap Ceasar",
-      "offPct": 10
+      "offPct": 10,
+      "off": 0
     }
   ],
   "cupones": [
@@ -55,7 +60,7 @@
   "menuDia": {
     "d": "Wok de vegetales y pollo",
     "p": 13500,
-    "off": 0,
+    "off": 1,
     "img": ""
   },
   "cats": {
