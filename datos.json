@@ -1,5 +1,5 @@
 {
-  "ofertasOff": 1,
+  "ofertasOff": 0,
   "ofertas": [
     {
       "t": "",
@@ -67,7 +67,7 @@
   "menuDia": {
     "d": "Wok de vegetales y pollo",
     "p": 13500,
-    "off": 1,
+    "off": 0,
     "img": ""
   },
   "cats": {
