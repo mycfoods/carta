@@ -6,7 +6,7 @@
       "d": "",
       "p": 0,
       "img": "",
-      "ref": "Minutas::Wok de Vegetales con Arroz",
+      "ref": "Minutas::Revuelto de Gramajo",
       "offPct": 25,
       "off": 0
     },
@@ -17,7 +17,7 @@
       "img": "",
       "ref": "Minutas::Pechuga Grille con Ensalada",
       "offPct": 15,
-      "off": 0
+      "off": 1
     },
     {
       "t": "",
@@ -58,9 +58,9 @@
     "Bebidas::Coca Cola Zero 600ml"
   ],
   "pago": {
-    "alias": "MYCFOODS.MP",
-    "bank": "Mercado Pago",
-    "holder": "Ezequiel angel Cirilo",
+    "alias": "TUPEDIDO",
+    "bank": "VILLETERA",
+    "holder": "MYCFOODS",
     "cbu": "",
     "note": "Enviá el comprobante por este chat para confirmar."
   },
