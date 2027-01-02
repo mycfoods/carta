@@ -59,7 +59,7 @@
   ],
   "pago": {
     "alias": "TUPEDIDO",
-    "bank": "VILLETERA",
+    "bank": "BILLETERA",
     "holder": "MYCFOODS",
     "cbu": "",
     "note": "Enviá el comprobante por este chat para confirmar."
